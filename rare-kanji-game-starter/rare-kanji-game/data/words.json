@@ -1,0 +1,93 @@
+[
+  {
+    "id": "word-001",
+    "kind": "word",
+    "written": "百舌",
+    "reading": "もず",
+    "meaning": "モズ科の鳥。",
+    "difficulty": 1,
+    "source": "サンプルデータ（要出典確認）",
+    "enabled": true
+  },
+  {
+    "id": "word-002",
+    "kind": "word",
+    "written": "山葵",
+    "reading": "わさび",
+    "meaning": "香辛料として用いる植物。",
+    "difficulty": 1,
+    "source": "サンプルデータ（要出典確認）",
+    "enabled": true
+  },
+  {
+    "id": "word-003",
+    "kind": "word",
+    "written": "齟齬",
+    "reading": "そご",
+    "meaning": "物事が食い違うこと。",
+    "difficulty": 3,
+    "source": "サンプルデータ（要出典確認）",
+    "enabled": true
+  },
+  {
+    "id": "word-004",
+    "kind": "word",
+    "written": "慟哭",
+    "reading": "どうこく",
+    "meaning": "悲しみのあまり声をあげて泣くこと。",
+    "difficulty": 3,
+    "source": "サンプルデータ（要出典確認）",
+    "enabled": true
+  },
+  {
+    "id": "word-005",
+    "kind": "word",
+    "written": "躑躅",
+    "reading": "つつじ",
+    "meaning": "ツツジ科の植物。",
+    "difficulty": 4,
+    "source": "サンプルデータ（要出典確認）",
+    "enabled": true
+  },
+  {
+    "id": "word-006",
+    "kind": "word",
+    "written": "魑魅魍魎",
+    "reading": "ちみもうりょう",
+    "meaning": "山野の化け物や妖怪。また、様々な化け物。",
+    "difficulty": 5,
+    "source": "サンプルデータ（要出典確認）",
+    "enabled": true
+  },
+  {
+    "id": "word-007",
+    "kind": "character",
+    "written": "𠮷",
+    "reading": "よし",
+    "meaning": "「吉」の異体字として用いられる字形。",
+    "difficulty": 2,
+    "source": "サンプルデータ（用例・字形の確認が必要）",
+    "enabled": true
+  },
+  {
+    "id": "word-008",
+    "kind": "word",
+    "parts": [
+      {
+        "text": "（未収録字形の例："
+      },
+      {
+        "glyphId": "sample-glyph",
+        "alt": "サンプル字形"
+      },
+      {
+        "text": "）"
+      }
+    ],
+    "reading": "れい",
+    "meaning": "独自登録字形を含む問題のデータ構造サンプル。実際の問題ではありません。",
+    "difficulty": 7,
+    "source": "実装テスト用",
+    "enabled": false
+  }
+]

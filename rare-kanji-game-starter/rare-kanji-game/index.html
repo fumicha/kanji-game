@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171923">
+  <title>漢字蒐集録 — 読みスコアアタック</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./">漢字蒐集録</a>
+      <span class="top-note">RARE KANJI SCORE ATTACK</span>
+    </header>
+
+    <section id="start-screen" class="panel start-panel">
+      <p class="eyebrow">READING CHALLENGE</p>
+      <h1>読めるか、<br>この漢字。</h1>
+      <p class="intro">熟語や難読漢字の読みを入力して、連続正解と高得点を目指そう。</p>
+      <div class="rules">
+        <div><strong>出題</strong><span>熟語を優先。熟語例のない文字は単字で出題。</span></div>
+        <div><strong>終了</strong><span>読みを間違えるとゲーム終了。</span></div>
+        <div><strong>得点</strong><span>難易度に応じた基本点 × コンボ倍率。</span></div>
+      </div>
+      <button id="start-button" class="primary-button">ゲーム開始</button>
+      <p id="best-at-start" class="best-line"></p>
+    </section>
+
+    <section id="game-screen" class="panel game-panel" hidden>
+      <div class="hud">
+        <div><span class="hud-label">SCORE</span><strong id="score">0</strong></div>
+        <div><span class="hud-label">COMBO</span><strong id="combo">0</strong></div>
+        <div><span class="hud-label">BEST</span><strong id="best">0</strong></div>
+      </div>
+      <div class="progress-line"><span id="progress-fill"></span></div>
+      <div class="question-meta">
+        <span id="difficulty-label">難易度 1</span>
+        <span id="question-kind">熟語</span>
+      </div>
+      <div id="question" class="question" aria-live="polite"></div>
+      <p id="meaning" class="meaning"></p>
+      <form id="answer-form" autocomplete="off">
+        <label class="answer-label" for="answer">読みを入力</label>
+        <div class="answer-row">
+          <input id="answer" name="answer" type="text" placeholder="ひらがな・カタカナ" autocapitalize="off" spellcheck="false" required>
+          <button class="primary-button" type="submit">回答</button>
+        </div>
+      </form>
+      <p id="feedback" class="feedback" role="status"></p>
+      <p class="hint">※送り仮名を含めず、読み全体を入力してください。</p>
+    </section>
+
+    <section id="result-screen" class="panel result-panel" hidden>
+      <p class="eyebrow">RUN COMPLETE</p>
+      <h2 id="result-title">ゲーム終了</h2>
+      <div class="final-score"><span>FINAL SCORE</span><strong id="final-score">0</strong></div>
+      <p id="result-detail" class="result-detail"></p>
+      <div class="result-actions">
+        <button id="retry-button" class="primary-button">もう一度挑戦</button>
+        <button id="home-button" class="secondary-button">タイトルへ</button>
+      </div>
+    </section>
+
+    <footer>漢字蒐集録 <span>— 収録データは data/words.json で管理</span></footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>

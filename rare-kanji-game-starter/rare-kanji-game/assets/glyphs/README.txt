@@ -1,0 +1,1 @@
+未収録字形は <glyphId>.svg という名前で配置してください。\n例: sample-glyph.svg\nwords.json の parts 配列で {\"glyphId\": \"sample-glyph\"} と指定します。\n
