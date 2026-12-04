@@ -1,3 +1,15 @@
+@font-face {
+  font-family: "HanaMinA";
+  src: url("./fonts/HanaMinA.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "HanaMinB";
+  src: url("./fonts/HanaMinB.woff2") format("woff2");
+  font-display: swap;
+}
+
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap');
 
 @font-face {
