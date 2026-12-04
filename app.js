@@ -59,7 +59,14 @@ async function loadQuestions() {
   const response = await fetch(DATA_URL);
   if (!response.ok) throw new Error("問題データを読み込めませんでした。");
   const data = await response.json();
-  return data.filter((item) => item.enabled !== false && item.reading);
+  return data.filter((item) => {
+    if (item.enabled === false || !item.reading) return false;
+    // 熟語は2文字以上。単字は独立した読みと出典を確認したものだけ出題する。
+    if (item.kind === "character") return item.standaloneVerified === true && Boolean(item.source);
+    if (item.kind !== "word") return false;
+    const writtenLength = item.written ? Array.from(item.written).length : 0;
+    return writtenLength >= 2 || Array.isArray(item.parts);
+  });
 }
 
 function updateHud() {
@@ -80,7 +87,6 @@ function nextQuestion() {
   $("difficulty-label").textContent = `難易度 ${current.difficulty}`;
   $("question-kind").textContent = current.kind === "character" ? "単字" : "熟語";
   renderQuestion(current);
-  $("meaning").textContent = current.meaning || "";
   $("answer").value = "";
   $("answer").disabled = false;
   $("feedback").textContent = "";

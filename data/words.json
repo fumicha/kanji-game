@@ -60,16 +60,6 @@
     "enabled": true
   },
   {
-    "id": "word-007",
-    "kind": "character",
-    "written": "𠮷",
-    "reading": "よし",
-    "meaning": "「吉」の異体字として用いられる字形。",
-    "difficulty": 2,
-    "source": "サンプルデータ（用例・字形の確認が必要）",
-    "enabled": true
-  },
-  {
     "id": "word-008",
     "kind": "word",
     "parts": [
@@ -89,5 +79,305 @@
     "difficulty": 7,
     "source": "実装テスト用",
     "enabled": false
+  },
+  {
+    "id": "word-009",
+    "kind": "word",
+    "written": "蛞蝓",
+    "reading": "なめくじ",
+    "meaning": "",
+    "difficulty": 4,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-010",
+    "kind": "word",
+    "written": "蟷螂",
+    "reading": "かまきり",
+    "meaning": "",
+    "difficulty": 4,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-011",
+    "kind": "word",
+    "written": "蟋蟀",
+    "reading": "こおろぎ",
+    "meaning": "",
+    "difficulty": 4,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-012",
+    "kind": "word",
+    "written": "鴛鴦",
+    "reading": "おしどり",
+    "meaning": "",
+    "difficulty": 4,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-013",
+    "kind": "word",
+    "written": "海月",
+    "reading": "くらげ",
+    "meaning": "",
+    "difficulty": 3,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-014",
+    "kind": "word",
+    "written": "蝸牛",
+    "reading": "かたつむり",
+    "meaning": "",
+    "difficulty": 3,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-015",
+    "kind": "word",
+    "written": "蚯蚓",
+    "reading": "みみず",
+    "meaning": "",
+    "difficulty": 4,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-016",
+    "kind": "word",
+    "written": "百足",
+    "reading": "むかで",
+    "meaning": "",
+    "difficulty": 3,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-017",
+    "kind": "word",
+    "written": "木菟",
+    "reading": "みみずく",
+    "meaning": "",
+    "difficulty": 5,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-018",
+    "kind": "word",
+    "written": "土竜",
+    "reading": "もぐら",
+    "meaning": "",
+    "difficulty": 3,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-019",
+    "kind": "word",
+    "written": "雀斑",
+    "reading": "そばかす",
+    "meaning": "",
+    "difficulty": 4,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-020",
+    "kind": "word",
+    "written": "顰蹙",
+    "reading": "ひんしゅく",
+    "meaning": "",
+    "difficulty": 5,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-021",
+    "kind": "word",
+    "written": "逡巡",
+    "reading": "しゅんじゅん",
+    "meaning": "",
+    "difficulty": 5,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-022",
+    "kind": "word",
+    "written": "杜撰",
+    "reading": "ずさん",
+    "meaning": "",
+    "difficulty": 4,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-023",
+    "kind": "word",
+    "written": "慇懃",
+    "reading": "いんぎん",
+    "meaning": "",
+    "difficulty": 5,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-024",
+    "kind": "word",
+    "written": "斟酌",
+    "reading": "しんしゃく",
+    "meaning": "",
+    "difficulty": 5,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-025",
+    "kind": "word",
+    "written": "諧謔",
+    "reading": "かいぎゃく",
+    "meaning": "",
+    "difficulty": 6,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-026",
+    "kind": "word",
+    "written": "憔悴",
+    "reading": "しょうすい",
+    "meaning": "",
+    "difficulty": 5,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-027",
+    "kind": "word",
+    "written": "懊悩",
+    "reading": "おうのう",
+    "meaning": "",
+    "difficulty": 6,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-028",
+    "kind": "word",
+    "written": "矜持",
+    "reading": "きょうじ",
+    "meaning": "",
+    "difficulty": 6,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-029",
+    "kind": "word",
+    "written": "蹂躙",
+    "reading": "じゅうりん",
+    "meaning": "",
+    "difficulty": 6,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-030",
+    "kind": "word",
+    "written": "膠着",
+    "reading": "こうちゃく",
+    "meaning": "",
+    "difficulty": 4,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-031",
+    "kind": "word",
+    "written": "罹患",
+    "reading": "りかん",
+    "meaning": "",
+    "difficulty": 4,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-032",
+    "kind": "word",
+    "written": "叱咤",
+    "reading": "しった",
+    "meaning": "",
+    "difficulty": 4,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-033",
+    "kind": "word",
+    "written": "迂闊",
+    "reading": "うかつ",
+    "meaning": "",
+    "difficulty": 3,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-034",
+    "kind": "word",
+    "written": "轟音",
+    "reading": "ごうおん",
+    "meaning": "",
+    "difficulty": 3,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-035",
+    "kind": "word",
+    "written": "竜胆",
+    "reading": "りんどう",
+    "meaning": "",
+    "difficulty": 3,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-036",
+    "kind": "word",
+    "written": "鬱屈",
+    "reading": "うっくつ",
+    "meaning": "",
+    "difficulty": 5,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-037",
+    "kind": "word",
+    "written": "遁走",
+    "reading": "とんそう",
+    "meaning": "",
+    "difficulty": 6,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
+  },
+  {
+    "id": "word-038",
+    "kind": "word",
+    "written": "些細",
+    "reading": "ささい",
+    "meaning": "",
+    "difficulty": 3,
+    "source": "追加候補（辞書・用例の出典確認後に正式採用）",
+    "enabled": true
   }
 ]
