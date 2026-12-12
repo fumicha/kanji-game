@@ -3,65 +3,102 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#171923">
-  <title>漢字蒐集録 — 読みスコアアタック</title>
+  <meta name="theme-color" content="#11130f">
+  <meta name="description" content="漢字蒐集録。見慣れない漢字の読みを見抜くクイズ。">
+  <title>漢字蒐集録</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <main class="shell">
     <header class="topbar">
-      <a class="brand" href="./">漢字蒐集録</a>
-      <span class="top-note">RARE KANJI SCORE ATTACK</span>
+      <a class="brand" href="./" aria-label="漢字蒐集録 ホーム"><span class="brand-mark">字</span><span>漢字蒐集録</span></a>
+      <span class="top-note">読みを見抜く、漢字の遊戯。</span>
     </header>
 
     <section id="start-screen" class="panel start-panel">
-      <p class="eyebrow">READING CHALLENGE</p>
-      <h1>読めるか、<br>この漢字。</h1>
-      <p class="intro">熟語や難読漢字の読みを入力して、連続正解と高得点を目指そう。</p>
-      <div class="rules">
-        <div><strong>出題</strong><span>熟語を優先。熟語例のない文字は単字で出題。</span></div>
-        <div><strong>終了</strong><span>読みを間違えるとゲーム終了。</span></div>
-        <div><strong>得点</strong><span>難易度に応じた基本点 × コンボ倍率。</span></div>
+      <p class="eyebrow">漢字の読みを楽しむ</p>
+      <h1>その読み、<br><em>見抜けるか。</em></h1>
+      <p class="intro">知っている言葉の、意外な書き方。見たことのない一字。読みの引き出しを試そう。</p>
+
+      <div class="setup-block">
+        <div class="section-heading"><span>01</span><strong>遊び方</strong></div>
+        <div class="mode-options">
+          <label class="mode-card">
+            <input type="radio" name="mode" value="normal" checked>
+            <span class="mode-card-body"><strong>通常</strong><small>正解に応じて、少しずつ難問へ。</small></span>
+            <span class="choice-mark"></span>
+          </label>
+          <label class="mode-card">
+            <input type="radio" name="mode" value="timed">
+            <span class="mode-card-body"><strong>タイムアタック</strong><small>難易度ランダム。時間内に何問読める？</small></span>
+            <span class="choice-mark"></span>
+          </label>
+        </div>
+        <div id="time-setting" class="time-setting" hidden>
+          <label for="time-limit">制限時間</label>
+          <select id="time-limit"><option value="30">30秒</option><option value="60" selected>60秒</option><option value="120">120秒</option></select>
+        </div>
       </div>
-      <button id="start-button" class="primary-button">ゲーム開始</button>
-      <p id="best-at-start" class="best-line"></p>
+
+      <div class="setup-block genre-block">
+        <div class="section-heading"><span>02</span><strong>出題ジャンル</strong><small>複数選択可</small></div>
+        <div id="genre-options" class="genre-options">
+          <label class="genre-chip"><input type="checkbox" value="動物" checked><span>動物</span></label>
+          <label class="genre-chip"><input type="checkbox" value="植物" checked><span>植物</span></label>
+          <label class="genre-chip"><input type="checkbox" value="食べ物" checked><span>食べ物</span></label>
+          <label class="genre-chip"><input type="checkbox" value="自然" checked><span>自然</span></label>
+          <label class="genre-chip"><input type="checkbox" value="身体" checked><span>身体</span></label>
+          <label class="genre-chip"><input type="checkbox" value="生活" checked><span>生活</span></label>
+          <label class="genre-chip"><input type="checkbox" value="文化" checked><span>文化</span></label>
+          <label class="genre-chip"><input type="checkbox" value="社会" checked><span>社会</span></label>
+          <label class="genre-chip"><input type="checkbox" value="言葉・抽象" checked><span>言葉・抽象</span></label>
+          <label class="genre-chip"><input type="checkbox" value="その他" checked><span>その他</span></label>
+        </div>
+        <p id="genre-count" class="genre-count">全ジャンルを出題</p>
+      </div>
+
+      <div class="start-actions">
+        <button id="start-button" class="primary-button" disabled>ゲーム開始 <span aria-hidden="true">→</span></button>
+        <p id="best-at-start" class="best-line"></p>
+      </div>
+      <div id="stats-summary" class="stats-summary" aria-live="polite"></div>
     </section>
 
     <section id="game-screen" class="panel game-panel" hidden>
+      <div class="game-topline">
+        <span id="mode-caption" class="eyebrow">通常モード</span>
+        <span id="timer" class="timer" hidden>60</span>
+      </div>
       <div class="hud">
-        <div><span class="hud-label">SCORE</span><strong id="score">0</strong></div>
-        <div><span class="hud-label">COMBO</span><strong id="combo">0</strong></div>
-        <div><span class="hud-label">BEST</span><strong id="best">0</strong></div>
+        <div><span class="hud-label">得点</span><strong id="score">0</strong></div>
+        <div><span class="hud-label">連続正解</span><strong id="combo">0</strong></div>
+        <div><span class="hud-label">自己ベスト</span><strong id="best">0</strong></div>
       </div>
-      <div class="progress-line"><span id="progress-fill"></span></div>
-      <div class="question-meta">
-        <span id="difficulty-label">難易度 1</span>
-        <span id="question-kind">熟語</span>
-      </div>
+      <div id="time-progress" class="time-progress" hidden><span id="time-progress-fill"></span></div>
       <div id="question" class="question" aria-live="polite"></div>
       <form id="answer-form" autocomplete="off">
         <label class="answer-label" for="answer">読みを入力</label>
         <div class="answer-row">
           <input id="answer" name="answer" type="text" placeholder="ひらがな・カタカナ" autocapitalize="off" spellcheck="false" required>
-          <button class="primary-button" type="submit">回答</button>
+          <button class="primary-button" type="submit">回答する</button>
         </div>
       </form>
       <p id="feedback" class="feedback" role="status"></p>
-      <p class="hint">※送り仮名を含めず、読み全体を入力してください。</p>
+      <p class="hint">送り仮名を含めず、読み全体を入力してください。</p>
     </section>
 
     <section id="result-screen" class="panel result-panel" hidden>
-      <p class="eyebrow">RUN COMPLETE</p>
-      <h2 id="result-title">ゲーム終了</h2>
-      <div class="final-score"><span>FINAL SCORE</span><strong id="final-score">0</strong></div>
-      <p id="result-detail" class="result-detail"></p>
+      <p class="eyebrow">今回の記録</p>
+      <h2 id="result-title">挑戦終了</h2>
+      <div class="final-score"><span>今回の得点</span><strong id="final-score">0</strong></div>
+      <div id="result-detail" class="result-detail"></div>
       <div class="result-actions">
-        <button id="retry-button" class="primary-button">もう一度挑戦</button>
-        <button id="home-button" class="secondary-button">タイトルへ</button>
+        <button id="retry-button" class="primary-button">同じ設定でもう一度 <span aria-hidden="true">→</span></button>
+        <button id="home-button" class="secondary-button">設定に戻る</button>
       </div>
     </section>
 
-    <footer>漢字蒐集録 <span>— 収録データは data/words.json で管理</span></footer>
+    <footer><span>漢字蒐集録</span><span class="footer-dot">・</span><span>読みの世界を、少しずつ広げよう。</span></footer>
   </main>
   <script src="./app.js"></script>
 </body>
