@@ -60,3 +60,16 @@ python -m http.server 8000
 
 ## フォント
 `fonts/` の花園明朝A（TTF）と花園明朝B（WOFF2）を読み込みます。画面全体のUIは読みやすい日本語ゴシック体、出題文字は花園明朝を優先して表示します。
+
+
+## 開発コマンド
+
+ゲーム中の回答欄に入力してEnterで実行できます。
+
+- `/difficulty 1`〜`/difficulty 7`：難易度を指定
+- `/difficulty all`：難易度指定を解除
+- `/type character`：一字の独立字を対象
+- `/type extended`：CJK拡張漢字を含む問題を対象
+- `/type all`：種類指定を解除
+- `/source`：現在の問題の出典を表示
+- `/filters`：現在の開発フィルターを表示

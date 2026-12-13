@@ -47,6 +47,8 @@ let gameDeadline = 0;
 let questionDeadline = 0;
 let currentShownAt = 0;
 const NORMAL_QUESTION_SECONDS = 15;
+let devDifficulty = null;
+let devType = "all";
 let startedAt = 0;
 let targetDifficulty = 3;
 let selectedGenres = [...GENRES];
@@ -264,10 +266,72 @@ function endGame(reason) {
   $("result-detail").innerHTML = `<strong>${reason}</strong><br>正解 ${answered}問 ／ 回答 ${attempted}問 ／ 正答率 ${accuracy}%<br>プレイ時間 ${elapsedSec}秒<br>${modeBest}の自己ベスト：${best.toLocaleString("ja-JP")}点`;
   showScreen("result-screen");
 }
+function isCjkExtensionCodePoint(cp) {
+  return (cp >= 0x3400 && cp <= 0x4DBF) ||
+    (cp >= 0x20000 && cp <= 0x323AF) ||
+    (cp >= 0x2F800 && cp <= 0x2FA1F);
+}
+
+function hasCjkExtension(item) {
+  const candidates = [item.written || "", item.unicode || "", item.codePoint || ""];
+  for (const part of item.parts || []) candidates.push(part.text || "", part.unicode || "", part.codePoint || "");
+  return candidates.some(value => {
+    const text = String(value);
+    const explicit = text.match(/^U\+([0-9A-F]{4,6})$/i);
+    if (explicit) return isCjkExtensionCodePoint(parseInt(explicit[1], 16));
+    return [...text].some(ch => isCjkExtensionCodePoint(ch.codePointAt(0)));
+  });
+}
+
+function matchesDevFilters(item) {
+  if (devDifficulty !== null && Number(item.difficulty) !== devDifficulty) return false;
+  if (devType === "character" && item.kind !== "character") return false;
+  if (devType === "extended" && !hasCjkExtension(item)) return false;
+  return true;
+}
+
+function runDeveloperCommand(command) {
+  const [name, value] = command.trim().split(/\s+/, 2);
+  if (name === "/difficulty") {
+    if (value === "all") devDifficulty = null;
+    else if (/^[1-7]$/.test(value || "")) devDifficulty = Number(value);
+    else { $("feedback").textContent = "使い方：/difficulty 1〜7 または /difficulty all"; return true; }
+  } else if (name === "/type") {
+    if (["all", "character", "extended"].includes(value)) devType = value;
+    else { $("feedback").textContent = "使い方：/type all・character・extended"; return true; }
+  } else if (name === "/source") {
+    $("feedback").textContent = current?.source ? `出典：${current.source}` : "この問題には出典情報がありません。";
+    return true;
+  } else if (name === "/filters") {
+    $("feedback").textContent = `開発フィルター：難易度=${devDifficulty ?? "全て"}／種類=${devType}`;
+    return true;
+  } else {
+    $("feedback").textContent = "開発コマンド：/difficulty 1〜7・all、/type character・extended・all、/source、/filters";
+    return true;
+  }
+  const filtered = questionBank.filter(item => item.genres.some(genre => selectedGenres.includes(genre)) && matchesDevFilters(item));
+  if (!filtered.length) {
+    $("feedback").textContent = "この条件に合う問題はデータ内にありません。フィルターは維持しています。";
+    return true;
+  }
+  sessionGenres = filtered;
+  remainingQuestions = shuffle([...sessionGenres]);
+  $("feedback").textContent = `開発フィルター適用：${filtered.length}問`;
+  nextQuestion();
+  return true;
+}
+
+
 function acceptAnswer(event) {
   event.preventDefault();
   if (locked || !current) return;
   const input = $("answer");
+  if (input.value.trim().startsWith("/")) {
+    const command = input.value.trim();
+    input.value = "";
+    runDeveloperCommand(command);
+    return;
+  }
   const given = normalizeReading(input.value);
   const expected = normalizeReading(current.reading);
   if (!given) return;
