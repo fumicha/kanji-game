@@ -4,26 +4,27 @@ const BEST_KEY = "rareKanjiBestScore";
 const STATS_KEY = "rareKanjiStatsV2";
 const GENRES = ["動物", "植物", "食べ物", "自然・天体", "身体・医学", "道具・生活", "文化・芸能", "地名・人名", "元素", "単位", "属性なし"];
 const MANUAL_GENRES = {
-  "百舌": ["動物"], "山葵": ["植物", "食べ物"], "齟齬": ["言葉・抽象"], "慟哭": ["言葉・抽象"],
-  "躑躅": ["植物"], "魑魅魍魎": ["文化", "言葉・抽象"], "蛞蝓": ["動物"], "蟷螂": ["動物"],
+  "百舌": ["動物"], "山葵": ["植物", "食べ物"], "齟齬": ["属性なし"], "慟哭": ["属性なし"],
+  "躑躅": ["植物"], "魑魅魍魎": ["文化・芸能"], "蛞蝓": ["動物"], "蟷螂": ["動物"],
   "蟋蟀": ["動物"], "鴛鴦": ["動物"], "海月": ["動物"], "蝸牛": ["動物"], "蚯蚓": ["動物"],
-  "百足": ["動物"], "木菟": ["動物"], "土竜": ["動物"], "雀斑": ["身体"], "顰蹙": ["言葉・抽象"],
-  "逡巡": ["言葉・抽象"], "杜撰": ["言葉・抽象"], "慇懃": ["言葉・抽象"], "斟酌": ["言葉・抽象"],
-  "諧謔": ["言葉・抽象"], "憔悴": ["身体"], "懊悩": ["言葉・抽象"], "矜持": ["言葉・抽象"],
-  "蹂躙": ["社会"], "膠着": ["言葉・抽象"], "罹患": ["身体"], "叱咤": ["言葉・抽象"],
-  "迂闊": ["言葉・抽象"], "轟音": ["自然"], "竜胆": ["植物"], "鬱屈": ["言葉・抽象"],
-  "遁走": ["社会"], "些細": ["言葉・抽象"]
+  "百足": ["動物"], "木菟": ["動物"], "土竜": ["動物"], "雀斑": ["身体・医学"], "顰蹙": ["属性なし"],
+  "逡巡": ["属性なし"], "杜撰": ["属性なし"], "慇懃": ["属性なし"], "斟酌": ["属性なし"],
+  "諧謔": ["言葉・抽象"], "憔悴": ["身体・医学"], "懊悩": ["属性なし"], "矜持": ["属性なし"],
+  "蹂躙": ["属性なし"], "膠着": ["属性なし"], "罹患": ["身体・医学"], "叱咤": ["属性なし"],
+  "迂闊": ["属性なし"], "轟音": ["自然・天体"], "竜胆": ["植物"], "鬱屈": ["属性なし"],
+  "遁走": ["属性なし"], "些細": ["属性なし"]
 };
 const GENRE_RULES = [
   ["動物", /動物|鳥|魚|昆虫|虫|哺乳|爬虫|両生|獣|鳥類|魚類|虫類/],
-  ["植物", /植物|草木|樹木|花|野菜|果実|農業|園芸/],
-  ["食べ物", /食|料理|食品|味覚|飲食|菓子|酒|調味/],
-  ["自然", /自然|気象|天候|地理|地形|鉱物|天文|水文|災害/],
-  ["身体", /身体|医学|生理|病|人体|感覚/],
-  ["生活", /生活|道具|建築|土木|衣服|工芸|船舶|技術|移動|住居/],
-  ["文化", /文化|芸術|文学|宗教|歴史|芸能|礼法|美術|出版|趣味|仏教/],
-  ["社会", /社会|法律|経済|軍事|政治|仕事|職業|教育|集団|制度|人物/],
-  ["言葉・抽象", /言語|抽象|論理|数学|学術|思想|心理|感情|性格|状態|性質|評価|行為|態度|能力|数量|関係|表現|知識|時間|美意識|運動|視覚|倫理|比喩|勝負|努力|推測|議論|事柄/]
+  ["植物", /植物|草木|樹木|花|野菜|果実|農業|園芸|ミソハギ科|科の植物/],
+  ["食べ物", /食|料理|食品|味覚|飲食|菓子|酒|調味|麺類|醸造/],
+  ["自然・天体", /自然|気象|天候|地理|地形|鉱物|天文|水文|災害|星雲|気体/],
+  ["身体・医学", /身体|医学|生理|病|人体|感覚|器官/],
+  ["道具・生活", /生活|道具|建築|土木|衣服|工芸|船舶|技術|移動|住居|燃料|器具/],
+  ["文化・芸能", /文化|芸術|文学|宗教|歴史|芸能|礼法|美術|出版|趣味|仏教|伝統|物語/],
+  ["地名・人名", /地名|人名|名字|姓氏|地理的名称|国名|都市名|山名|川名|人物名/],
+  ["単位", /単位|質量の単位|長さの単位|体積の単位|重さの単位/],
+  ["元素", /元素|原子番号|化学元素/]
 ];
 const $ = (id) => document.getElementById(id);
 const screens = ["start-screen", "game-screen", "result-screen"];
@@ -41,6 +42,11 @@ let timeLimit = 60;
 let timeLeft = 60;
 let timerId = null;
 let questionTimeout = null;
+let animationFrameId = null;
+let gameDeadline = 0;
+let questionDeadline = 0;
+let currentShownAt = 0;
+const NORMAL_QUESTION_SECONDS = 15;
 let startedAt = 0;
 let targetDifficulty = 3;
 let selectedGenres = [...GENRES];
@@ -75,11 +81,14 @@ function shuffle(items) {
   return copy;
 }
 function inferGenres(item) {
-  if (Array.isArray(item.genres) && item.genres.length) return [...new Set(item.genres.filter((genre) => GENRES.includes(genre)))];
+  if (Array.isArray(item.genres) && item.genres.length) {
+    const valid = [...new Set(item.genres.filter((genre) => GENRES.includes(genre)))];
+    if (valid.length) return valid;
+  }
   if (MANUAL_GENRES[item.written]) return MANUAL_GENRES[item.written];
   const source = `${item.category || ""} ${item.meaning || ""} ${item.written || ""}`;
   const found = GENRE_RULES.filter(([, rule]) => rule.test(source)).map(([genre]) => genre);
-  return found.length ? [...new Set(found)] : ["その他"];
+  return found.length ? [...new Set(found)] : ["属性なし"];
 }
 function partsFor(item) { return item.parts || [{ text: item.written }]; }
 function renderQuestion(item) {
@@ -114,12 +123,47 @@ function updateHud() {
   $("combo").textContent = combo;
   $("best").textContent = best.toLocaleString("ja-JP");
 }
-function setTimerDisplay() {
-  const minutes = Math.floor(timeLeft / 60);
-  const seconds = timeLeft % 60;
-  $("timer").textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-  $("timer").classList.toggle("urgent", timeLeft <= 10);
-  $("time-progress-fill").style.width = `${Math.max(0, timeLeft / timeLimit * 100)}%`;
+function setTimerDisplay(now = performance.now()) {
+  if (mode === "timed") {
+    const remaining = Math.max(0, (gameDeadline - now) / 1000);
+    timeLeft = Math.ceil(remaining);
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    $("timer").textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    $("timer").classList.toggle("urgent", remaining <= 10);
+    $("time-progress-fill").style.width = `${Math.max(0, remaining / timeLimit * 100)}%`;
+    if (remaining <= 0) { endGame("時間終了"); return; }
+  } else if (mode === "normal" && questionDeadline && !locked) {
+    const remaining = Math.max(0, (questionDeadline - now) / 1000);
+    $("question-timer").textContent = `${remaining.toFixed(1)}秒`;
+    $("question-timer").classList.toggle("urgent", remaining <= 5);
+    $("time-progress-fill").style.width = `${Math.max(0, remaining / NORMAL_QUESTION_SECONDS * 100)}%`;
+    if (remaining <= 0) { handleQuestionTimeout(); return; }
+  }
+  animationFrameId = requestAnimationFrame(setTimerDisplay);
+}
+function startTimerAnimation() {
+  if (animationFrameId) cancelAnimationFrame(animationFrameId);
+  animationFrameId = requestAnimationFrame(setTimerDisplay);
+}
+function stopTimerAnimation() {
+  if (animationFrameId) cancelAnimationFrame(animationFrameId);
+  animationFrameId = null;
+}
+function handleQuestionTimeout() {
+  if (locked || !current || mode !== "normal") return;
+  locked = true;
+  const input = $("answer");
+  input.disabled = true;
+  attempted += 1;
+  const elapsed = Math.max(0, Date.now() - currentShownAt);
+  updateStats(current, false, elapsed);
+  combo = 0;
+  $("feedback").textContent = `時間切れ　正解は「${current.reading}」`;
+  $("feedback").className = "feedback wrong";
+  updateHud();
+  stopTimerAnimation();
+  questionTimeout = window.setTimeout(() => endGame("制限時間内に回答できませんでした。"), 900);
 }
 function chooseNormalQuestion() {
   if (!remainingQuestions.length) remainingQuestions = shuffle([...sessionGenres]);
@@ -137,15 +181,24 @@ function chooseRandomQuestion() {
 function nextQuestion() {
   if (mode === "timed" && timeLeft <= 0) return endGame("時間終了");
   if (!sessionGenres.length) return endGame("このジャンルには出題できる問題がありません。");
+  if (questionTimeout) { clearTimeout(questionTimeout); questionTimeout = null; }
   current = mode === "normal" ? chooseNormalQuestion() : chooseRandomQuestion();
   locked = false;
   renderQuestion(current);
-  $("answer").value = "";
-  $("answer").disabled = false;
+  const input = $("answer");
+  input.value = "";
+  input.disabled = false;
   $("feedback").textContent = "";
   $("feedback").className = "feedback";
+  currentShownAt = Date.now();
+  questionDeadline = mode === "normal" ? performance.now() + NORMAL_QUESTION_SECONDS * 1000 : 0;
+  $("question-timer").hidden = mode !== "normal";
+  $("timer").hidden = mode !== "timed";
+  $("time-progress").hidden = false;
+  if (mode === "normal") $("question-timer").textContent = `${NORMAL_QUESTION_SECONDS.toFixed(1)}秒`;
   updateHud();
-  if (mode === "normal") $("answer").focus();
+  startTimerAnimation();
+  requestAnimationFrame(() => { if (!input.disabled && !$("game-screen").hidden && window.matchMedia("(pointer: fine)").matches) input.focus({ preventScroll: true }); });
 }
 function selectedMode() { return document.querySelector('input[name="mode"]:checked')?.value || "normal"; }
 function readSettings() {
@@ -158,28 +211,25 @@ function startGame() {
   sessionGenres = questionBank.filter((item) => item.genres.some((genre) => selectedGenres.includes(genre)));
   if (!selectedGenres.length) { $("genre-count").textContent = "ジャンルを1つ以上選んでください。"; return; }
   if (!sessionGenres.length) { $("genre-count").textContent = "選択したジャンルには、まだ出題できる問題がありません。"; return; }
-  if (timerId) clearInterval(timerId);
-  if (questionTimeout) clearTimeout(questionTimeout);
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  stopTimerAnimation();
+  if (questionTimeout) { clearTimeout(questionTimeout); questionTimeout = null; }
   score = 0; combo = 0; answered = 0; attempted = 0; locked = false;
   targetDifficulty = 3;
   remainingQuestions = shuffle([...sessionGenres]);
   timeLeft = timeLimit;
+  gameDeadline = mode === "timed" ? performance.now() + timeLimit * 1000 : 0;
   startedAt = Date.now();
   best = Number(localStorage.getItem(mode === "normal" ? BEST_KEY : `rareKanjiTimedBest_${timeLimit}`) || 0);
   $("mode-caption").textContent = mode === "normal" ? "通常モード" : `タイムアタック ／ ${timeLimit}秒`;
   $("timer").hidden = mode !== "timed";
-  $("time-progress").hidden = mode !== "timed";
-  if (mode === "timed") setTimerDisplay();
+  $("question-timer").hidden = mode !== "normal";
+  $("time-progress").hidden = false;
+  $("time-progress-fill").style.width = "100%";
+  if (mode === "timed") setTimerDisplay(performance.now());
   showScreen("game-screen");
   updateHud();
   nextQuestion();
-  if (mode === "timed") {
-    timerId = window.setInterval(() => {
-      timeLeft = Math.max(0, timeLeft - 1);
-      setTimerDisplay();
-      if (timeLeft <= 0) endGame("時間終了");
-    }, 1000);
-  }
 }
 function updateStats(item, correct, elapsed) {
   stats.attempts += 1;
@@ -201,6 +251,8 @@ function updateBest() {
   }
 }
 function endGame(reason) {
+  stopTimerAnimation();
+  questionDeadline = 0;
   if (timerId) { clearInterval(timerId); timerId = null; }
   if (questionTimeout) { clearTimeout(questionTimeout); questionTimeout = null; }
   updateBest();
@@ -222,6 +274,7 @@ function acceptAnswer(event) {
   locked = true;
   input.disabled = true;
   const elapsed = Math.max(0, Date.now() - (currentShownAt || Date.now()));
+  if (mode === "normal") { questionDeadline = 0; stopTimerAnimation(); }
   const correct = given === expected;
   attempted += 1;
   updateStats(current, correct, elapsed);
@@ -250,9 +303,6 @@ function acceptAnswer(event) {
     }, correct ? 430 : 650);
   }
 }
-let currentShownAt = 0;
-const originalNextQuestion = nextQuestion;
-nextQuestion = function() { originalNextQuestion(); currentShownAt = Date.now(); };
 function renderGenreTotals() {
   document.querySelectorAll('#genre-options .genre-chip').forEach((label) => {
     const input = label.querySelector('input');
