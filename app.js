@@ -2,8 +2,7 @@ const DATA_URL = "./data/words.json";
 const BASE_POINTS = { 1: 10, 2: 20, 3: 40, 4: 70, 5: 110, 6: 160, 7: 250 };
 const BEST_KEY = "rareKanjiBestScore";
 const STATS_KEY = "rareKanjiStatsV2";
-const GENRES = ["動物", "植物", "食べ物", "自然", "身体", "生活", "文化", "社会", "言葉・抽象", "その他"];
-const NORMAL_QUESTION_SECONDS = 15;
+const GENRES = ["動物", "植物", "食べ物", "自然・天体", "身体・医学", "道具・生活", "文化・芸能", "地名・人名", "元素", "単位", "属性なし"];
 const MANUAL_GENRES = {
   "百舌": ["動物"], "山葵": ["植物", "食べ物"], "齟齬": ["言葉・抽象"], "慟哭": ["言葉・抽象"],
   "躑躅": ["植物"], "魑魅魍魎": ["文化", "言葉・抽象"], "蛞蝓": ["動物"], "蟷螂": ["動物"],
@@ -42,12 +41,6 @@ let timeLimit = 60;
 let timeLeft = 60;
 let timerId = null;
 let questionTimeout = null;
-let animationFrameId = null;
-let gameDeadline = 0;
-let questionDeadline = 0;
-let currentShownAt = 0;
-let devDifficulty = null;
-let devType = "all";
 let startedAt = 0;
 let targetDifficulty = 3;
 let selectedGenres = [...GENRES];
@@ -82,6 +75,7 @@ function shuffle(items) {
   return copy;
 }
 function inferGenres(item) {
+  if (Array.isArray(item.genres) && item.genres.length) return [...new Set(item.genres.filter((genre) => GENRES.includes(genre)))];
   if (MANUAL_GENRES[item.written]) return MANUAL_GENRES[item.written];
   const source = `${item.category || ""} ${item.meaning || ""} ${item.written || ""}`;
   const found = GENRE_RULES.filter(([, rule]) => rule.test(source)).map(([genre]) => genre);
@@ -120,36 +114,13 @@ function updateHud() {
   $("combo").textContent = combo;
   $("best").textContent = best.toLocaleString("ja-JP");
 }
-function setTimerDisplay(now = performance.now()) {
-  if (mode === "timed") {
-    const remaining = Math.max(0, (gameDeadline - now) / 1000);
-    timeLeft = Math.ceil(remaining);
-    const minutes = Math.floor(timeLeft / 60);
-    const seconds = timeLeft % 60;
-    $("timer").textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-    $("timer").classList.toggle("urgent", remaining <= 10);
-    $("time-progress-fill").style.width = `${Math.max(0, remaining / timeLimit * 100)}%`;
-    if (remaining <= 0) { endGame("時間終了"); return; }
-  } else if (mode === "normal" && questionDeadline && !locked) {
-    const remaining = Math.max(0, (questionDeadline - now) / 1000);
-    $("question-timer").textContent = `${remaining.toFixed(1)}秒`;
-    $("question-timer").classList.toggle("urgent", remaining <= 5);
-    $("time-progress-fill").style.width = `${Math.max(0, remaining / NORMAL_QUESTION_SECONDS * 100)}%`;
-    if (remaining <= 0) { handleQuestionTimeout(); return; }
-  }
-  animationFrameId = requestAnimationFrame(setTimerDisplay);
+function setTimerDisplay() {
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+  $("timer").textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  $("timer").classList.toggle("urgent", timeLeft <= 10);
+  $("time-progress-fill").style.width = `${Math.max(0, timeLeft / timeLimit * 100)}%`;
 }
-
-function startTimerAnimation() {
-  if (animationFrameId) cancelAnimationFrame(animationFrameId);
-  animationFrameId = requestAnimationFrame(setTimerDisplay);
-}
-
-function stopTimerAnimation() {
-  if (animationFrameId) cancelAnimationFrame(animationFrameId);
-  animationFrameId = null;
-}
-
 function chooseNormalQuestion() {
   if (!remainingQuestions.length) remainingQuestions = shuffle([...sessionGenres]);
   const weights = remainingQuestions.map((item) => Math.exp(-0.92 * Math.abs((Number(item.difficulty) || 3) - targetDifficulty)));
@@ -165,28 +136,17 @@ function chooseRandomQuestion() {
 }
 function nextQuestion() {
   if (mode === "timed" && timeLeft <= 0) return endGame("時間終了");
-  if (!sessionGenres.length) return endGame("この条件に合う問題がありません。");
-  if (questionTimeout) { clearTimeout(questionTimeout); questionTimeout = null; }
+  if (!sessionGenres.length) return endGame("このジャンルには出題できる問題がありません。");
   current = mode === "normal" ? chooseNormalQuestion() : chooseRandomQuestion();
   locked = false;
   renderQuestion(current);
-  const input = $("answer");
-  input.value = "";
-  input.disabled = false;
+  $("answer").value = "";
+  $("answer").disabled = false;
   $("feedback").textContent = "";
   $("feedback").className = "feedback";
-  currentShownAt = Date.now();
-  questionDeadline = mode === "normal" ? performance.now() + NORMAL_QUESTION_SECONDS * 1000 : 0;
-  $("question-timer").hidden = mode !== "normal";
-  $("timer").hidden = mode !== "timed";
-  $("time-progress").hidden = false;
-  if (mode === "normal") $("question-timer").textContent = `${NORMAL_QUESTION_SECONDS.toFixed(1)}秒`;
   updateHud();
-  startTimerAnimation();
-  // Mobile keyboards are not opened automatically; desktop typing works without clicking.
-  requestAnimationFrame(() => { if (!input.disabled && !$("game-screen").hidden && window.matchMedia("(pointer: fine)").matches) input.focus({ preventScroll: true }); });
+  if (mode === "normal") $("answer").focus();
 }
-
 function selectedMode() { return document.querySelector('input[name="mode"]:checked')?.value || "normal"; }
 function readSettings() {
   mode = selectedMode();
@@ -195,27 +155,31 @@ function readSettings() {
 }
 function startGame() {
   readSettings();
-  sessionGenres = questionBank.filter((item) => item.genres.some((genre) => selectedGenres.includes(genre)) && matchesDevFilters(item));
+  sessionGenres = questionBank.filter((item) => item.genres.some((genre) => selectedGenres.includes(genre)));
   if (!selectedGenres.length) { $("genre-count").textContent = "ジャンルを1つ以上選んでください。"; return; }
   if (!sessionGenres.length) { $("genre-count").textContent = "選択したジャンルには、まだ出題できる問題がありません。"; return; }
   if (timerId) clearInterval(timerId);
-  stopTimerAnimation();
   if (questionTimeout) clearTimeout(questionTimeout);
   score = 0; combo = 0; answered = 0; attempted = 0; locked = false;
   targetDifficulty = 3;
   remainingQuestions = shuffle([...sessionGenres]);
   timeLeft = timeLimit;
   startedAt = Date.now();
-  gameDeadline = performance.now() + timeLimit * 1000;
   best = Number(localStorage.getItem(mode === "normal" ? BEST_KEY : `rareKanjiTimedBest_${timeLimit}`) || 0);
   $("mode-caption").textContent = mode === "normal" ? "通常モード" : `タイムアタック ／ ${timeLimit}秒`;
   $("timer").hidden = mode !== "timed";
-  $("question-timer").hidden = mode !== "normal";
-  $("time-progress").hidden = false;
-  $("time-progress-fill").style.width = "100%";
+  $("time-progress").hidden = mode !== "timed";
+  if (mode === "timed") setTimerDisplay();
   showScreen("game-screen");
   updateHud();
   nextQuestion();
+  if (mode === "timed") {
+    timerId = window.setInterval(() => {
+      timeLeft = Math.max(0, timeLeft - 1);
+      setTimerDisplay();
+      if (timeLeft <= 0) endGame("時間終了");
+    }, 1000);
+  }
 }
 function updateStats(item, correct, elapsed) {
   stats.attempts += 1;
@@ -237,7 +201,6 @@ function updateBest() {
   }
 }
 function endGame(reason) {
-  stopTimerAnimation();
   if (timerId) { clearInterval(timerId); timerId = null; }
   if (questionTimeout) { clearTimeout(questionTimeout); questionTimeout = null; }
   updateBest();
@@ -249,87 +212,15 @@ function endGame(reason) {
   $("result-detail").innerHTML = `<strong>${reason}</strong><br>正解 ${answered}問 ／ 回答 ${attempted}問 ／ 正答率 ${accuracy}%<br>プレイ時間 ${elapsedSec}秒<br>${modeBest}の自己ベスト：${best.toLocaleString("ja-JP")}点`;
   showScreen("result-screen");
 }
-function handleQuestionTimeout() {
-  if (locked || !current || mode !== "normal") return;
-  locked = true;
-  const input = $("answer");
-  input.disabled = true;
-  attempted += 1;
-  const elapsed = Math.max(0, Date.now() - currentShownAt);
-  updateStats(current, false, elapsed);
-  combo = 0;
-  $("feedback").textContent = `時間切れ　正解は「${current.reading}」`;
-  $("feedback").className = "feedback wrong";
-  updateHud();
-  questionTimeout = window.setTimeout(() => endGame("制限時間内に回答できませんでした。"), 900);
-}
-
-function isCjkExtensionCodePoint(cp) {
-  return (cp >= 0x3400 && cp <= 0x4DBF) ||
-    (cp >= 0x20000 && cp <= 0x323AF) ||
-    (cp >= 0x2F800 && cp <= 0x2FA1F);
-}
-
-function hasCjkExtension(item) {
-  const candidates = [item.written || "", item.unicode || "", item.codePoint || ""];
-  for (const part of item.parts || []) candidates.push(part.text || "", part.unicode || "", part.codePoint || "");
-  return candidates.some(value => {
-    const text = String(value);
-    const explicit = text.match(/^U\+([0-9A-F]{4,6})$/i);
-    if (explicit) return isCjkExtensionCodePoint(parseInt(explicit[1], 16));
-    return [...text].some(ch => isCjkExtensionCodePoint(ch.codePointAt(0)));
-  });
-}
-
-function matchesDevFilters(item) {
-  if (devDifficulty !== null && Number(item.difficulty) !== devDifficulty) return false;
-  if (devType === "character" && item.kind !== "character") return false;
-  if (devType === "extended" && !hasCjkExtension(item)) return false;
-  return true;
-}
-
-function runDeveloperCommand(command) {
-  const [name, value] = command.trim().split(/\s+/, 2);
-  if (name === "/difficulty") {
-    if (value === "all") devDifficulty = null;
-    else if (/^[1-7]$/.test(value || "")) devDifficulty = Number(value);
-    else { $("feedback").textContent = "使い方：/difficulty 1〜7 または /difficulty all"; return true; }
-  } else if (name === "/type") {
-    if (["all", "character", "extended"].includes(value)) devType = value;
-    else { $("feedback").textContent = "使い方：/type all・character・extended"; return true; }
-  } else if (name === "/source") {
-    $("feedback").textContent = current?.source ? `出典：${current.source}` : "この問題には出典情報がありません。";
-    return true;
-  } else if (name === "/filters") {
-    $("feedback").textContent = `開発フィルター：難易度=${devDifficulty ?? "全て"}／種類=${devType}`;
-    return true;
-  } else {
-    $("feedback").textContent = "開発コマンド：/difficulty 1〜7・all、/type character・extended・all、/source、/filters";
-    return true;
-  }
-  const filtered = questionBank.filter(item => item.genres.some(genre => selectedGenres.includes(genre)) && matchesDevFilters(item));
-  if (!filtered.length) {
-    $("feedback").textContent = "この条件に合う問題はデータ内にありません。フィルターは維持しています。";
-    return true;
-  }
-  sessionGenres = filtered;
-  remainingQuestions = shuffle([...sessionGenres]);
-  $("feedback").textContent = `開発フィルター適用：${filtered.length}問`;
-  nextQuestion();
-  return true;
-}
-
 function acceptAnswer(event) {
   event.preventDefault();
   if (locked || !current) return;
   const input = $("answer");
-  if (input.value.trim().startsWith("/")) { const command = input.value.trim(); input.value = ""; runDeveloperCommand(command); return; }
   const given = normalizeReading(input.value);
   const expected = normalizeReading(current.reading);
   if (!given) return;
   locked = true;
   input.disabled = true;
-  if (mode === "normal") { questionDeadline = 0; $("question-timer").textContent = ""; stopTimerAnimation(); }
   const elapsed = Math.max(0, Date.now() - (currentShownAt || Date.now()));
   const correct = given === expected;
   attempted += 1;
@@ -359,6 +250,9 @@ function acceptAnswer(event) {
     }, correct ? 430 : 650);
   }
 }
+let currentShownAt = 0;
+const originalNextQuestion = nextQuestion;
+nextQuestion = function() { originalNextQuestion(); currentShownAt = Date.now(); };
 function renderGenreTotals() {
   document.querySelectorAll('#genre-options .genre-chip').forEach((label) => {
     const input = label.querySelector('input');
@@ -401,24 +295,11 @@ function init() {
   $("start-button").addEventListener("click", startGame);
   $("retry-button").addEventListener("click", startGame);
   $("home-button").addEventListener("click", () => {
-    stopTimerAnimation();
     $("best-at-start").textContent = `通常モードの自己ベスト：${Number(localStorage.getItem(BEST_KEY) || 0).toLocaleString("ja-JP")}点`;
     updateStatsSummary();
     showScreen("start-screen");
   });
   $("answer-form").addEventListener("submit", acceptAnswer);
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" || event.repeat) return;
-    if (!$("result-screen").hidden) {
-      event.preventDefault();
-      $("retry-button").click();
-    } else if (!$("game-screen").hidden && locked) {
-      event.preventDefault();
-      if (questionTimeout) { clearTimeout(questionTimeout); questionTimeout = null; }
-      if (mode === "normal" && $("feedback").classList.contains("wrong")) endGame("読みを間違えました。");
-      else nextQuestion();
-    }
-  });
   updateGenreCount();
   updateStatsSummary();
   loadQuestions().then((data) => {

@@ -24,14 +24,15 @@ python -m http.server 8000
 
 ```json
 {
-  "id": "word-392",
+  "id": "word-393",
   "kind": "word",
   "written": "漢字熟語",
   "reading": "かんじじゅくご",
   "meaning": "意味",
   "difficulty": 4,
-  "category": "言語・表現",
+  "genres": ["属性なし"],
   "source": "出典名・巻・頁など",
+  "sourceUrl": "出典を確認できるURL",
   "enabled": true
 }
 ```
@@ -39,8 +40,10 @@ python -m http.server 8000
 - `kind` は熟語なら `word`、単字なら `character`。
 - 単字問題は、独立した読みと出典を確認したうえで `standaloneVerified: true` を明示してください。
 - `difficulty` は1〜7。
-- `category` は既存の細分類を記録します。画面上のジャンルはこの分類と意味・表記から大分類へ振り分けています。必要に応じて `app.js` の `GENRE_RULES` / `MANUAL_GENRES` を更新してください。
-- `source` には読み・用例を確認できる出典を記録してください。
+- `genres` は画面上のジャンルを配列で指定します。複数ジャンルに該当する場合は複数指定できます。一般語は `["属性なし"]` とします。
+- 現在のジャンルは「動(植)物」「地名・人名」「単位」「元素」「嘘字」「食べ物」「自然・天体」「身体・医学」「道具・生活」「文化・芸能」「属性なし」です。
+- `genres` を省略した既存データは、`app.js` の `MANUAL_GENRES` / `GENRE_RULES` によって分類されます。新規データでは明示的な `genres` の指定を推奨します。
+- `source` には読み・用例を確認できる出典名を、可能なら `sourceUrl` に該当ページのURLを記録してください。
 - `enabled: false` にすると出題対象から外れます。
 - `written` の代わりに `parts` を使うと、未収録字形のSVGを混在させられます。
 
