@@ -324,14 +324,16 @@ function runDeveloperCommand(command) {
 
 function acceptAnswer(event) {
   event.preventDefault();
-  if (locked || !current) return;
   const input = $("answer");
+  // 開発コマンドは回答ロック状態より先に判定する。
   if (input.value.trim().startsWith("/")) {
     const command = input.value.trim();
     input.value = "";
     runDeveloperCommand(command);
+    input.focus();
     return;
   }
+  if (locked || !current) return;
   const given = normalizeReading(input.value);
   const expected = normalizeReading(current.reading);
   if (!given) return;
